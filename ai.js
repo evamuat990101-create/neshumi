@@ -79,6 +79,15 @@ export class Monster {
   topSpeed() { return Math.max(this.speedNow, this.T.sp[2] * this.spd * (this.run.hunt ? 1.2 : 1)); }
   // видел, как игрок залез в укрытие, — идёт прямо туда
   knowsHide(h) { this.knows = h; this.checkSpot = h; this.target = null; this.setGoal(h.front.x, h.front.z, "investigate"); this.lunge = 0; }
+  // цель заскочила в лифт: монстр добегает до самых дверей (внутрь ему нельзя) и ждёт, не выйдет ли
+  toLiftDoor() {
+    const w = this.run.world, [dx, dz] = w.liftDir, k = this.type === "hound" ? 2.75 : 2.2;   // у Нюхача длинная морда — не просунуть сквозь створки
+    const x = w.liftPos.x + dx * k, z = w.liftPos.z + dz * k;
+    if (Math.hypot(x - this.pos.x, z - this.pos.z) > 16) return false;
+    this.setGoal(x, z, "door");
+    if (!this.goal) return false;
+    this.target = null; this.doorT = 0; return true;
+  }
   forgetHide(h) { if (this.knows === h) this.knows = null; if (this.checkSpot === h) this.checkSpot = null; }
   // заглянуть в укрытие
   startPeek(h) {
@@ -192,7 +201,7 @@ export class Monster {
       this.state = "chase"; this.target = seen; this.lastSeen = { x: seen.pos.x, z: seen.pos.z }; this.lost = 0;
     } else {
       const heard = this.listen();
-      if (heard && this.state !== "chase") {
+      if (heard && this.state !== "chase" && this.state !== "door") {
         if (heard.src === run.player) this.heardPlayer = 2.5;
         if (this.type === "shade" && this.tpCool <= 0 && Math.hypot(heard.x - this.pos.x, heard.z - this.pos.z) > 9) this.teleport(this.darkCellNear(heard.x, heard.z), false);
         else {
@@ -214,7 +223,8 @@ export class Monster {
     if (this.state === "chase" && this.target && this.target.hidden && this.knows === this.target.hidden) this.knowsHide(this.knows);
     if (this.state === "chase") {
       const tg = this.target;
-      if (!tg || !tg.alive || tg.inLift) { this.state = "search"; this.stateT = 0; this.target = null; }
+      if (tg && tg.alive && tg.inLift && this.toLiftDoor()) { }
+      else if (!tg || !tg.alive || tg.inLift) { this.state = "search"; this.stateT = 0; this.target = null; }
       else {
         if (!seen) this.lost += dt;
         if (this.lost > (this.type === "hound" ? 2.5 : 1.6) * this.act) { this.setGoal(this.lastSeen.x, this.lastSeen.z, "investigate"); }
@@ -232,6 +242,18 @@ export class Monster {
           if (d < 0.95 + this.r * 0.5 && (seen || d < 0.8)) this.catch(tg);
         }
       }
+    }
+    if (this.state === "door") {
+      const sp = T.sp[2] * this.spd * hunt;
+      if (follow(this, dt, sp, w, true)) speed = sp;
+      else {   // у самых дверей: смотрит в лифт и ждёт
+        this.dirx = w.liftPos.x - this.pos.x; this.dirz = w.liftPos.z - this.pos.z;
+        const l = Math.hypot(this.dirx, this.dirz) || 1; this.dirx /= l; this.dirz /= l;
+        if (!this.doorT && run.player.inLift && !run.leaving) run.toastOnce("door", "😱 Он у самых дверей — уезжай!", 8);
+        this.doorT += dt;
+        if (this.doorT > 2.5 * this.act) { this.state = "search"; this.stateT = 0; this.goal = null; this.path = null; }
+      }
+      for (const e of run.targets()) if (Math.hypot(e.pos.x - this.pos.x, e.pos.z - this.pos.z) < 0.9) this.catch(e);
     }
     if (this.state === "investigate") {
       speed = (this.lunge > 0 ? T.sp[2] : T.sp[1]) * this.spd * hunt;
@@ -282,12 +304,13 @@ export class Monster {
       if (speed > 0.5 && this.pos.distanceTo(this.lastPos) < 0.3) { this.path = null; this.goal = null; if (this.state !== "chase") this.state = "patrol"; this.idleT = 0; }
       this.lastPos.copy(this.pos); this.stuckT = 0;
     }
-    this.finish(dt, speed, this.state);
+    this.finish(dt, speed, this.state === "door" ? "chase" : this.state);
   }
   finish(dt, speed, mode) {
     const run = this.run, w = run.world;
     w.collide(this.pos, this.r, true);
-    face(this, dt, this.state === "chase" ? 10 : 5);
+    const hot = this.state === "chase" || this.state === "door";
+    face(this, dt, hot ? 10 : 5);
     this.model.group.rotation.y = this.yaw;
     this.speedNow = speed;
     if (this.type === "statue") {
@@ -315,8 +338,8 @@ export class Monster {
       if (this.stepT <= 0) { this.stepT = this.type === "hound" ? 0.9 : 1.3; if (d < 22) SFX.thud(Math.max(0, 1 - d / 22) * (this.type === "statue" ? 0.6 : 0.8), run.panOf(this.pos)); }
     }
     const vis = w.los(run.player.pos.x, run.player.pos.z, this.pos.x, this.pos.z) ? 1 : 0.45;
-    const loud = (this.type === "statue" ? (speed > 0.1 ? 0.25 : 0) : this.state === "chase" ? 0.55 : 0.3) * vis * Math.max(0, 1 - d / 24) ** 1.5 * this.fade;
-    this.voice.set(loud, run.panOf(this.pos), this.state === "chase");
+    const loud = (this.type === "statue" ? (speed > 0.1 ? 0.25 : 0) : hot ? 0.55 : 0.3) * vis * Math.max(0, 1 - d / 24) ** 1.5 * this.fade;
+    this.voice.set(loud, run.panOf(this.pos), hot);
   }
   catch(e, fromHide) {
     const run = this.run;

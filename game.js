@@ -769,7 +769,7 @@ export class Run {
       const d = this.distTo(m.pos);
       let v = Math.max(0, 1 - d / 15);
       if (!w.los(p.pos.x, p.pos.z, m.pos.x, m.pos.z)) v *= 0.6;
-      if (m.state === "chase" && m.target === p) v = Math.max(v, 0.9);
+      if ((m.state === "chase" && m.target === p) || (m.state === "door" && p.inLift)) v = Math.max(v, 0.9);
       k = Math.max(k, v * m.fade);
     }
     Heart.set(k); Heart.tick(dt);
