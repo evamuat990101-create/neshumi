@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0a10">
+  <title>НЕ ШУМИ! — хоррор в Телеграме</title>
+  <meta name="description" content="Крадись по заброшкам, собирай добычу и не шуми: монстр слышит каждый шаг. Хоррор прямо в Телеграме.">
+  <meta property="og:title" content="НЕ ШУМИ! — хоррор в Телеграме">
+  <meta property="og:description" content="Монстр слышит каждый шаг. Собери добычу и успей к лифту.">
+  <meta property="og:image" content="assets/cover.png">
+  <link rel="icon" href="assets/icon.png">
+  <!-- async: если telegram.org отвечает медленно, игра всё равно открывается -->
+  <script async src="https://telegram.org/js/telegram-web-app.js?59" onload="window.__tgLoaded && window.__tgLoaded()"></script>
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <div id="boot"><div class="b-logo">НЕ ШУМИ<span>!</span></div><div class="b-bar"><i id="bootBar"></i></div><div class="b-tip" id="bootTip">Загружаю заброшку…</div></div>
+
+  <div id="ui" hidden>
+    <header id="top">
+      <button class="pill lvl" data-act="tab" data-v="tasks"><b id="uLvl">1</b><span><i id="uXp"></i></span></button>
+      <div class="pill"><span>🪙</span><b id="uCoins">0</b></div>
+      <button class="pill cr" data-act="shop"><span>💎</span><b id="uCr">0</b><em>+</em></button>
+    </header>
+    <main id="screen"></main>
+    <nav id="tabs">
+      <button data-act="tab" data-v="home" class="on"><i>🏚</i>Играть</button>
+      <button data-act="tab" data-v="chests"><i>🧰</i>Сундуки</button>
+      <button data-act="tab" data-v="chars"><i>🐾</i>Герои</button>
+      <button data-act="tab" data-v="tasks"><i>📋</i>Задания</button>
+      <button data-act="tab" data-v="top"><i>🏆</i>Топ</button>
+      <button data-act="tab" data-v="more"><i>☰</i>Ещё</button>
+    </nav>
+  </div>
+
+  <div id="hud" hidden>
+    <div id="look"></div>
+    <div class="h-top">
+      <button id="bPause" aria-label="Пауза">❚❚</button>
+      <div class="h-mid">
+        <div id="hTime">0:00</div>
+        <div id="hMap"></div>
+      </div>
+      <div id="hLoot"><div class="hl-t"><span id="hStars">☆☆☆</span><b id="hLootN">0 / 0</b></div><div class="hl-bar"><i id="hLootBar"></i><s style="left:33.3%"></s><s style="left:66.6%"></s></div></div>
+    </div>
+    <div id="hStatus"></div>
+    <div id="hLift" hidden><i>▲</i><b></b><span>лифт</span></div>
+    <div class="h-meters">
+      <div class="m"><span>👂</span><div class="bar"><i id="hNoise"></i></div></div>
+      <div class="m"><span>💨</span><div class="bar"><i id="hStam"></i></div></div>
+      <div class="m"><span>🔦</span><div class="bar"><i id="hBatt"></i></div></div>
+      <div class="m" id="micBar" hidden><span>🎤</span><div class="bar"><i id="micLvl"></i></div></div>
+    </div>
+    <div class="h-bag"><div id="hBag"></div><div id="hWeight"></div></div>
+    <div id="joy"><div id="joyKnob"></div></div>
+    <div class="h-btns">
+      <button id="bPick" class="big" hidden>✋</button>
+      <button id="bHide" hidden>🙈<small>Спрятаться</small></button>
+      <button id="bThrow" hidden>🫳<small>бросить</small></button>
+      <button id="bLeave" class="lift" hidden>🛗<small>Уехать</small></button>
+      <div class="row">
+        <button id="bLight">🔦</button>
+        <button id="bCrouch">🤫</button>
+        <button id="bRun">🏃</button>
+      </div>
+    </div>
+    <div id="hToast"></div>
+    <div id="hTip" hidden></div>
+    <div id="introCard" hidden></div>
+  </div>
+
+  <div id="hideVig" class="hidevig"></div>
+  <div id="vig" class="vig"></div>
+  <div id="flash" class="flash"></div>
+  <div id="modal" hidden></div>
+  <div id="toast"></div>
+
+  <script>
+    // старый телефон без нужных функций — показать понятное сообщение
+    window.__fail = function (msg) {
+      var b = document.getElementById("bootTip");
+      if (b) b.innerHTML = msg || "Не получилось загрузить игру. Проверь интернет и открой ещё раз.";
+    };
+    window.addEventListener("error", function (e) { if (!window.__started) window.__fail("Ошибка загрузки: " + (e.message || "") + "<br>Закрой и открой игру ещё раз."); });
+    setTimeout(function () { if (!window.__started) window.__fail("Игра грузится дольше обычного… Если так и висит — закрой и открой ещё раз."); }, 15000);
+  </script>
+  <script type="module" src="main.js?v=1"></script>
+</body>
+</html>
