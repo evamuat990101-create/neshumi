@@ -169,7 +169,7 @@ V.chests = () => {
         <button class="sm mut" data-act="odds" data-v="${c.id}" style="margin-top:4px;text-decoration:underline">Шансы и герои</button></div>
       ${btn}</div>`;
   }).join("")}</div>
-  <p class="sm mut" style="margin-top:14px">💎 Кристаллы покупаются за звёзды Telegram, а ещё их дают за друзей, канал и уровни. Монеты 🪙 — за добычу в заброшках.</p>`;
+  <p class="sm mut" style="margin-top:14px">💎 Кристаллы покупаются за звёзды Telegram, а ещё их дают за друзей${CHANNEL ? ", канал" : ""} и уровни. Монеты 🪙 — за добычу в заброшках.</p>`;
 };
 V.chars = () => {
   const s = S();
