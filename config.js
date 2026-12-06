@@ -11,5 +11,5 @@ export const CHANNEL = "";
 // Открытый ключ бота: игра проверяет им подписи подарков и покупок. Закрытый ключ — только у бота.
 export const GIFT_KEY = {"kty":"EC","crv":"P-256","x":"xBin8r4xfmLZ8g0sehTKsbN8S__9jXDaKJJBLlb_8bc","y":"4XEsHjFqWNwpFlEnV4qwHX58rX64Ijo6f5GsBKqoJE8"};
 // Реклама за награду (AdsGram, partner.adsgram.ai): номер блока «Reward». Пусто — кнопки «x2 за рекламу» нет.
-export const AD_BLOCK = "";
+export const AD_BLOCK = "63987";
 export const VERSION = "1.0.0";
