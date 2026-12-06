@@ -340,3 +340,10 @@ input[type=range] { width: 130px; accent-color: var(--acc); }
 .hidevig.wardrobe::after { right: 0; box-shadow: inset 14px 0 18px -10px rgba(0, 0, 0, 0.9); }
 .hidevig.table { background: linear-gradient(to bottom, #2a0c12 0 48%, rgba(42, 12, 18, 0.85) 56%, transparent 66%), radial-gradient(ellipse at 50% 85%, transparent 45%, rgba(0, 0, 0, 0.9) 85%); }
 .hidevig.box { background: radial-gradient(ellipse 26% 16% at 50% 48%, transparent 0 70%, #1a120a 100%); }
+/* монстр заглядывает в укрытие: дверцы/крышка распахиваются */
+.hidevig { transition: opacity 0.25s ease-out; }
+.hidevig.wardrobe::before, .hidevig.wardrobe::after { transition: transform 0.28s ease-out; }
+.hidevig.open { opacity: 0.22; }
+.hidevig.wardrobe.open { opacity: 1; }
+.hidevig.wardrobe.open::before { transform: translateX(-94%); }
+.hidevig.wardrobe.open::after { transform: translateX(94%); }

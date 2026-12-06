@@ -88,11 +88,13 @@ export class Monster {
     this.dirx = h.x - this.pos.x; this.dirz = h.z - this.pos.z;
     const l = Math.hypot(this.dirx, this.dirz) || 1; this.dirx /= l; this.dirz /= l;
     h.open(1.0);
+    if (run.player.hidden === h) { const v = document.getElementById("hideVig"); if (v) v.classList.add("open"); }   // дверцы распахнулись — ты видишь его прямо перед собой
     SFX.door(Math.max(0.15, 1 - run.distTo(this.pos) / 20), run.panOf(this.pos));
   }
   endPeek() {
     const run = this.run, h = this.peekSpot, p = run.player;
     this.peekSpot = null;
+    const v = document.getElementById("hideVig"); if (v) v.classList.remove("open");
     if (!h || p.hidden !== h || !p.alive) return;
     const k = this.findK * (run.hunt ? 1.4 : 1) * (this.type === "hound" ? 1.3 : 1);
     if (this.knows === h || Math.random() < k) { this.knows = null; this.catch(p, true); }

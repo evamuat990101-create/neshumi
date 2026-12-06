@@ -212,7 +212,7 @@ export class Run {
     if (!e.isPlayer) return;
     this.stats.spotted++;
     this.o.haptic("warning");
-    this.toastOnce("seen", `${MONSTERS[m.type].name} тебя заметил!`, 8);
+    this.toastOnce("seen", `${MONSTERS[m.type].name} тебя ${m.type === "shade" ? "заметила" : "заметил"}!`, 8);
   }
   onBotCaught(b) {
     this.stats.botsLost++;
@@ -425,7 +425,7 @@ export class Run {
     // кто видел, как ты залез, — придёт и проверит
     const saw = this.monsters.filter((m) => m.fade >= 1 && this.distTo(m.pos) < 18 && (m.seesPlayer || (m.state === "chase" && m.target === p && m.lost < 0.5)));
     for (const m of saw) m.knowsHide(h);
-    if (saw.length) { this.toast(`😱 ${MONSTERS[saw[0].type].name} видел, куда ты залез! Вылезай и беги!`); this.o.haptic("warning"); }
+    if (saw.length) { this.toast(`😱 ${MONSTERS[saw[0].type].name} ${saw[0].type === "shade" ? "видела" : "видел"}, куда ты залез! Вылезай и беги!`); this.o.haptic("warning"); }
     else this.toastOnce("hide1", `🙈 Ты ${h.K.at}. Сиди тихо — через ${HIDE_SEC} с придётся вылезти`, 40);
     this.stats.hides = (this.stats.hides || 0) + 1;
   }
